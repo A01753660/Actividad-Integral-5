@@ -1,0 +1,28 @@
+Resultados: El programa encontró unos 107 dominios destino distintos. Los 10 con más accesos cercanos (dos accesos al mismo dominio con 30 segundos o menos de diferencia) fueron:
+
+1. protonmail.com: 8492
+2. hfumcxrr5emyemi7ldsg.xxx: 955
+3. chat.openai.com: 40
+4. apartments.com: 13
+5. npr.org: 13
+6. bankofamerica.com: 11
+7. weather.com: 11
+8. bestbuy.com: 10
+9. cnet.com: 10
+10. go.com: 10
+
+Los eventos sin dominio de destino (marcados con "-") no se contaron, porque no son un dominio: juntarían en una sola llave al DNS, al DHCP y a cualquier IP sin nombre. También hay un empate en el lugar 10: nytimes.com tiene 10 accesos cercanos igual que bestbuy.com, cnet.com y go.com; los empates se ordenan alfabéticamente.
+
+Dominios esperados: protonmail.com es el servicio de correo de la empresa. Los 35 equipos revisan su buzón constantemente, así que es normal que acumule miles de accesos cercanos todos los días. Los lugares 4 al 10 son sitios de navegación normal, con entre 10 y 13 accesos cercanos, que aparecen cuando alguien abre varias páginas del mismo sitio seguidas.
+
+Dominios inesperados:
+
+- hfumcxrr5emyemi7ldsg.xxx es el C2 que encontramos en las actividades anteriores. Sus 955 accesos cercanos vienen de los equipos infectados reportándose con él una y otra vez. No es víctima del DDoS: es el servidor que controla a los bots.
+
+- chat.openai.com es el caso raro. En un día normal recibe entre 5 y 13 accesos en total. Pero el 22 de agosto, entre las 12:06:36 y las 12:10:28, recibió 37 peticiones desde 22 equipos distintos, y los 22 habían contactado antes al C2. De sus 40 accesos cercanos, 36 salen de esos menos de 4 minutos.
+
+¿Fue víctima de un DDoS? Es probable que chat.openai.com haya sido el objetivo. Cumple con lo que define a un DDoS: muchas peticiones en un periodo corto, desde fuentes distintas (22 equipos) y coordinadas. Además, justo antes, entre las 12:00 y las 12:05, las conexiones al C2 subieron a 6 por minuto, algo que no pasa ningún otro día (el máximo normal es de 3 o 4). Eso indica que los bots recibieron la orden del C2 y en seguida atacaron. El volumen es pequeño para un ataque real, pero en esta bitácora es el único patrón que coincide.
+
+Importancia de los mapas: Para cada uno de los 33,384 eventos hay que encontrar el dominio, revisar su último acceso y actualizar su contador. Con un unordered_map la llave es el dominio mismo, y la función hash lleva directo a su posición, así que buscar, insertar y actualizar cuesta O(1) en promedio y todo el conteo se hace en un solo recorrido, O(n). Si guardáramos los dominios en un vector o una lista, cada evento tendría que buscar su dominio entre los 107, O(n · d). En clase implementamos tablas hash con sondeo lineal y con encadenamiento; el unordered_map es la versión de la biblioteca estándar y nos deja enfocarnos en el análisis.
+
+Con esta actividad el reto queda completo: el bot master es 200.83.108.203 (hfumcxrr5emyemi7ldsg.xxx), el primer equipo infectado fue pamela.reto.com, y el objetivo del DDoS fue chat.openai.com.
